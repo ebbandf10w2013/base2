@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Configuration status="info" monitorInterval="0">
+    <Properties>
+        <Property name="myPattern" value="%d{yyyy-MM-dd HH:mm:ss} [%t] %-5level %logger{36} - %msg%n"/>
+        <Property name="dir_url">./logs</Property>
+    </Properties>
+    <Appenders>
+        <Console name="ConsoleAppend" target="SYSTEM_OUT">
+            <PatternLayout pattern="${myPattern}"/>
+        </Console>
+        <File name="FileAppend" fileName="${dir_url}/mdr_backend.log" bufferedIO="true" immediateFlush="true">
+            <PatternLayout>
+                <pattern>${myPattern}</pattern>
+            </PatternLayout>
+        </File>
+    </Appenders>
+    <Loggers>
+        <Root level="INFO">
+            <AppenderRef ref="ConsoleAppend"/>
+        </Root>
+        <Logger name="org.hibernate" level="WARN" additivity="false">
+            <AppenderRef ref="ConsoleAppend"/>
+            <AppenderRef ref="FileAppend"/>
+        </Logger>
+        <Logger name="com.lealea.mdr.mdr_backend" level="WARN" additivity="true">
+            <AppenderRef ref="FileAppend"/>
+        </Logger>
+    </Loggers>
+</Configuration>

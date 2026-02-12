@@ -1,0 +1,70 @@
+query AlertTimeline(
+  $alertId: ID!
+  $after: String
+  $first: Int!
+) {
+  alertTimeline(
+    alertId: $alertId
+    after: $after
+    first: $first
+  ) {
+    edges {
+      node {
+        eventText
+        eventType
+        createdAt
+
+        timelineItemData {
+
+          ... on IndicatorTimelineItemData {
+            eventTime
+            severity
+            type
+
+            attacks {
+              tactic {
+                uid
+                name
+              }
+              technique {
+                uid
+                name
+              }
+            }
+
+            observables {
+              type
+              value
+            }
+          }
+
+          ... on MitigationActionTimelineItemData {
+            mitigationActionType
+            status
+            message {
+              content
+            }
+          }
+
+          ... on NoteTimelineItemData {
+            text {
+              content
+            }
+            updatedAt
+            author {
+              fullName
+            }
+          }
+
+        }
+      }
+    }
+
+    pageInfo {
+      endCursor
+      hasNextPage
+    }
+
+    totalCount
+  }
+}

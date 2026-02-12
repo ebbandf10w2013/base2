@@ -1,0 +1,102 @@
+query GetAlerts($first: Int!, $after: String, $createdAtStart: Long) {
+	alerts(
+		first: $first
+		after: $after
+		filters: [
+			{
+				fieldId: "createdAt"
+				dateTimeRange: {
+					end: null
+					start: $createdAtStart
+					startInclusive: true
+				}
+			}
+			{
+				fieldId: "analystVerdict"
+				stringIn: {
+					values: [
+						"TRUE_POSITIVE_MALWARE"
+						"TRUE_POSITIVE_INSIDER_THREAT"
+						"TRUE_POSITIVE_DATA_EXFILTRATION"
+						"TRUE_POSITIVE_DENIAL_OF_SERVICE"
+						"TRUE_POSITIVE_BENIGN_BUT_SUSPICIOUS"
+						"TRUE_POSITIVE_BENIGN"
+						"TRUE_POSITIVE_ADVANCED_PERSISTENT_THREAT"
+						"TRUE_POSITIVE_EXPLOITATION_TOOLS"
+						"TRUE_POSITIVE_UNDEFINED"
+						"TRUE_POSITIVE_UNAUTHORIZED_ACCESS"
+						"TRUE_POSITIVE_RANSOMWARE"
+						"TRUE_POSITIVE_PUA_ADWARE"
+						"TRUE_POSITIVE_POLICY_VIOLATION"
+						"TRUE_POSITIVE_PHISHING_ATTACK"
+					]
+				}
+			}
+			{
+				fieldId: "severity"
+				stringIn: { values: ["MEDIUM", "CRITICAL", "HIGH"] }
+			}
+		]
+		viewType: ALL
+		scope: { scopeType: SITE, scopeIds: ["2143196317323623012"] }
+	) {
+		totalCount
+		pageInfo {
+			endCursor
+			hasNextPage
+		}
+		edges {
+			cursor
+			node {
+				id
+				name
+				severity
+				status
+				result
+				createdAt
+				# 注意: 這裡是 assets (陣列), 不是 asset (單一)
+				# 若只需第一個，可在程式碼取 assets[0]
+				assets {
+					id
+					name
+					osType
+					osVersion
+					agentVersion
+					lastLoggedInUser
+				}
+				process {
+					cmdLine
+					file {
+						path
+						name
+						sha256
+					}
+				}
+				aiInvestigation {
+					status
+					verdict
+					purpleAiStatus
+				}
+				analytics {
+					uid
+					name
+					category
+					typeValue
+				}
+				detectionTime {
+					asset {
+						ipV4
+						ipV6
+					}
+				}
+			}
+		}
+	}
+}
+
+# Variables (JSON example)
+# {
+#   "first": 1000,
+#   "after": null,
+#   "createdAtStart": 1769443200000
+# }
